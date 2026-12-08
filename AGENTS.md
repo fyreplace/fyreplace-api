@@ -82,6 +82,10 @@ sync with `application.properties`.
   - `BanService` — hourly `@Scheduled` job (`quarkus-scheduler`) lifting expired temporary bans
     via `User.Repository.unbanExpired`; scheduled methods run off the event loop, so the job
     bridges to a safe context with `ExecutorService.awaitOnSafeContext`.
+  - `UserService` — the other periodic cleanup jobs, same `@Scheduled` +
+    `ExecutorService.awaitOnSafeContext` shape; currently `cleanupUsers` (hourly at minute 0),
+    which hard-deletes pending users older than `User.LIFETIME` via
+    `User.Repository.deleteExpiredPending` (Django's `users.cleanup_users`).
   - `services/gravatar/` — `GravatarService` fetches the default avatar from Gravatar
     (`app.gravatar.base-url`, SHA-256 of the trimmed/lowercased email per the official docs,
     `?d=404&s=256`) once per account creation, fire-and-forget off the endpoint's session
