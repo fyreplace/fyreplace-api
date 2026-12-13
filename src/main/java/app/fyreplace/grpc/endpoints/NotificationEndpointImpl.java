@@ -7,6 +7,7 @@ import app.fyreplace.protos.NotificationService;
 import app.fyreplace.protos.Notifications;
 import app.fyreplace.protos.Page;
 import app.fyreplace.services.ValidationService;
+import app.fyreplace.services.push.PushService;
 import com.google.protobuf.Empty;
 import io.quarkus.grpc.GrpcService;
 import io.quarkus.hibernate.reactive.panache.Panache;
@@ -22,6 +23,9 @@ import jakarta.inject.Inject;
 public final class NotificationEndpointImpl extends EndpointBase implements NotificationService {
     @Inject
     ValidationService validationService;
+
+    @Inject
+    PushService pushService;
 
     @Override
     @Authenticated
@@ -52,6 +56,7 @@ public final class NotificationEndpointImpl extends EndpointBase implements Noti
         return Uni.createFrom()
                 .item(currentUserService::getUserId)
                 .call(subscriptionRepository::markAllReadByUserId)
+                .invoke(userId -> pushService.sendClearDetached(userId))
                 .replaceWith(Empty::getDefaultInstance);
     }
 

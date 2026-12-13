@@ -10,6 +10,7 @@ import app.fyreplace.protos.Id;
 import app.fyreplace.protos.Page;
 import app.fyreplace.services.AuthorizationService;
 import app.fyreplace.services.ValidationService;
+import app.fyreplace.services.push.PushService;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Empty;
 import io.quarkus.grpc.GrpcService;
@@ -31,6 +32,9 @@ public final class CommentEndpointImpl extends EndpointBase implements CommentSe
 
     @Inject
     ValidationService validationService;
+
+    @Inject
+    PushService pushService;
 
     @Override
     public @Nonnull Multi<Comments> list(@Nonnull Multi<Page> request) {
@@ -75,6 +79,7 @@ public final class CommentEndpointImpl extends EndpointBase implements CommentSe
                 .call(comment -> subscriptionRepository.updateLastCommentSeenByUserId(
                         comment.getAuthor().getId(), comment))
                 .map(Comment::getId)
+                .invoke(id -> pushService.sendCommentChangeDetached(id, false))
                 .map(toProtoService::id);
     }
 
@@ -89,6 +94,7 @@ public final class CommentEndpointImpl extends EndpointBase implements CommentSe
                 .map(Tuple2::getItem2)
                 .map(Comment::getId)
                 .call(commentRepository::softDeleteById)
+                .invoke(commentId -> pushService.sendCommentChangeDetached(commentId, true))
                 .replaceWith(Empty::getDefaultInstance);
     }
 
@@ -96,10 +102,10 @@ public final class CommentEndpointImpl extends EndpointBase implements CommentSe
     @Authenticated
     @WithTransaction
     public @Nonnull Uni<Empty> acknowledge(@Nonnull Id request) {
+        final var callerId = currentUserService.getUserId();
         return uuidOf(request::getId)
                 .flatMap(this::findCommentOrNotFound)
-                .call(comment ->
-                        subscriptionRepository.updateLastCommentSeenByUserId(currentUserService.getUserId(), comment))
+                .call(comment -> updateLastCommentSeenAndPushAcknowledgement(callerId, comment))
                 .replaceWith(Empty::getDefaultInstance);
     }
 
@@ -134,6 +140,18 @@ public final class CommentEndpointImpl extends EndpointBase implements CommentSe
                 .map(Comment::getId)
                 .call(reportRepository::deleteByTargetId)
                 .replaceWith(Empty::getDefaultInstance);
+    }
+
+    private @Nonnull Uni<Void> updateLastCommentSeenAndPushAcknowledgement(
+            @Nonnull UUID callerId, @Nonnull Comment comment) {
+        return subscriptionRepository
+                .updateLastCommentSeenByUserId(callerId, comment)
+                .invoke(updated -> {
+                    if (updated > 0) {
+                        pushService.sendCommentAcknowledgementDetached(comment.getId(), callerId);
+                    }
+                })
+                .replaceWithVoid();
     }
 
     private @Nonnull Uni<Comment> findCommentOrNotFound(@Nonnull UUID id) {

@@ -863,6 +863,27 @@ BEGIN
 END;
 $$;
 
+CREATE FUNCTION subscriptions__find_subscriber_user_ids(post_id uuid, author_id uuid)
+RETURNS SETOF uuid
+LANGUAGE plpgsql
+STABLE
+AS
+$$
+BEGIN
+    RETURN QUERY
+    SELECT subscriptions.user_id
+    FROM public.subscriptions
+    WHERE subscriptions.post_id = subscriptions__find_subscriber_user_ids.post_id
+      AND subscriptions.user_id != subscriptions__find_subscriber_user_ids.author_id
+      AND NOT EXISTS (
+          SELECT 1
+          FROM public.blocks
+          WHERE blocks.issuer_id = subscriptions.user_id
+            AND blocks.target_id = subscriptions__find_subscriber_user_ids.author_id
+      );
+END;
+$$;
+
 CREATE FUNCTION subscriptions__insert_if_absent(user_id uuid, post_id uuid)
 RETURNS void
 LANGUAGE plpgsql
@@ -908,6 +929,41 @@ BEGIN
 
     RETURN result_vote;
 END;
+$$;
+
+CREATE FUNCTION subscriptions__update_last_comment_seen(user_id uuid, post_id uuid, comment_id uuid)
+RETURNS integer
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+    updated integer;
+BEGIN
+    UPDATE public.subscriptions
+    SET last_comment_seen_id = subscriptions__update_last_comment_seen.comment_id
+    WHERE subscriptions.user_id = subscriptions__update_last_comment_seen.user_id
+      AND subscriptions.post_id = subscriptions__update_last_comment_seen.post_id
+      AND (
+          subscriptions.last_comment_seen_id IS NULL
+          OR (SELECT (c.date_created, c.id) FROM public.comments c WHERE c.id = subscriptions.last_comment_seen_id)
+             < (SELECT (c.date_created, c.id) FROM public.comments c WHERE c.id = subscriptions__update_last_comment_seen.comment_id)
+      );
+
+    GET DIAGNOSTICS updated = ROW_COUNT;
+    RETURN updated;
+END;
+$$;
+
+CREATE FUNCTION notifications__sum_unread_comment_counts(user_ids uuid[])
+RETURNS TABLE (user_id uuid, total_count bigint)
+LANGUAGE sql
+STABLE
+AS
+$$
+    SELECT notifications.user_id, coalesce(sum(notifications.unread_comment_count), 0)::bigint
+    FROM public.notifications
+    WHERE notifications.user_id = ANY(notifications__sum_unread_comment_counts.user_ids)
+    GROUP BY notifications.user_id
 $$;
 
 --------------

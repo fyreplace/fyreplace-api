@@ -6,8 +6,11 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import org.hibernate.annotations.Immutable;
 import org.hibernate.reactive.mutiny.Mutiny;
@@ -34,6 +37,23 @@ public final class Notification extends SubscriptionBase {
                             Map.of("userId", userId))
                     .flatMap(Mutiny.SelectionQuery::getSingleResult)
                     .map(result -> ((Number) result).longValue());
+        }
+
+        public @Nonnull Uni<Map<UUID, Long>> sumUnreadCommentCountByUserIds(@Nonnull List<UUID> userIds) {
+            if (userIds.isEmpty()) {
+                return Uni.createFrom().item(Map.of());
+            }
+
+            return nativeQuery(
+                            "SELECT * FROM notifications__sum_unread_comment_counts(:userIds)",
+                            Map.of("userIds", userIds.toArray(new UUID[0])))
+                    .flatMap(Mutiny.SelectionQuery::getResultList)
+                    .map(rows -> rows.stream()
+                            .collect(Collectors.toMap(
+                                    row -> (UUID) ((Object[]) row)[0],
+                                    row -> ((Number) ((Object[]) row)[1]).longValue(),
+                                    (a, b) -> a,
+                                    LinkedHashMap::new)));
         }
     }
 }

@@ -10,6 +10,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
@@ -36,9 +37,7 @@ public final class MessagingToken extends EntityBase {
 
     public enum Service {
         APNS,
-        FCM,
-        WEB,
-        WNS
+        FCM
     }
 
     @ApplicationScoped
@@ -51,8 +50,16 @@ public final class MessagingToken extends EntityBase {
             return find("token", token).firstResult();
         }
 
+        public @Nonnull Uni<List<MessagingToken>> findByUserIds(@Nonnull List<UUID> userIds) {
+            return list("user.id IN ?1", userIds);
+        }
+
         public @Nonnull Uni<Long> deleteByUserId(@Nonnull UUID userId) {
             return delete("user.id", userId);
+        }
+
+        public @Nonnull Uni<Long> deleteByTokens(@Nonnull List<String> tokens) {
+            return delete("token IN ?1", tokens);
         }
     }
 }

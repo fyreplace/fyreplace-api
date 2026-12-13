@@ -86,6 +86,11 @@ sync with `application.properties`.
     `ExecutorService.awaitOnSafeContext` shape; currently `cleanupUsers` (hourly at minute 0),
     which hard-deletes pending users older than `User.LIFETIME` via
     `User.Repository.deleteExpiredPending` (Django's `users.cleanup_users`).
+  - `services/push/` — `PushService` sends remote pushes (APNs over HTTP/2, FCM via
+    `firebase-admin`) fired detached off the endpoint session; config under `app.push.*`,
+    disabled in `%test` (`%test.app.push.enabled=false`). The APNs provider JWT is generated on
+    demand (ES256) and stored in Redis under `apns-token` with a TTL (`app.push.apns.token-expiry`),
+    replacing Django's `ApnsToken` table + beat job without a schema change.
   - `services/gravatar/` — `GravatarService` fetches the default avatar from Gravatar
     (`app.gravatar.base-url`, SHA-256 of the trimmed/lowercased email per the official docs,
     `?d=404&s=256`) once per account creation, fire-and-forget off the endpoint's session
