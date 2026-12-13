@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -123,7 +124,7 @@ public final class FcmService {
                         .map(staleFids -> concat(stale, staleFids)));
     }
 
-    private static @Nonnull List<String> concat(@Nonnull List<String> first, @Nonnull List<String> second) {
+    private static @Nonnull List<String> concat(@Nonnull Collection<String> first, @Nonnull Collection<String> second) {
         final var all = new ArrayList<>(first);
         all.addAll(second);
         return all;

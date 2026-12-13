@@ -10,6 +10,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
@@ -50,7 +51,7 @@ public final class MessagingToken extends EntityBase {
             return find("token", token).firstResult();
         }
 
-        public @Nonnull Uni<List<MessagingToken>> findByUserIds(@Nonnull List<UUID> userIds) {
+        public @Nonnull Uni<List<MessagingToken>> findByUserIds(@Nonnull Collection<UUID> userIds) {
             return list("user.id IN ?1", userIds);
         }
 
@@ -58,7 +59,7 @@ public final class MessagingToken extends EntityBase {
             return delete("user.id", userId);
         }
 
-        public @Nonnull Uni<Long> deleteByTokens(@Nonnull List<String> tokens) {
+        public @Nonnull Uni<Long> deleteByTokens(@Nonnull Collection<String> tokens) {
             return delete("token IN ?1", tokens);
         }
     }

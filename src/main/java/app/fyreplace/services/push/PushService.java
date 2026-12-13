@@ -21,6 +21,7 @@ import jakarta.inject.Inject;
 import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -163,7 +164,7 @@ public final class PushService {
     }
 
     private @Nonnull Uni<PushDispatch> loadDispatch(
-            @Nonnull String command, @Nullable PushComment comment, @Nonnull List<UUID> userIds) {
+            @Nonnull String command, @Nullable PushComment comment, @Nonnull Collection<UUID> userIds) {
         if (userIds.isEmpty()) {
             return Uni.createFrom().item(new PushDispatch(comment, command, Map.of(), Map.of()));
         }
@@ -176,7 +177,7 @@ public final class PushService {
     }
 
     private static @Nonnull Map<MessagingToken.Service, List<MessagingToken>> groupByService(
-            @Nonnull List<MessagingToken> tokens) {
+            @Nonnull Collection<MessagingToken> tokens) {
         return tokens.stream().collect(Collectors.groupingBy(MessagingToken::getService));
     }
 
@@ -191,8 +192,8 @@ public final class PushService {
                 .replaceWithVoid();
     }
 
-    private static @Nonnull List<String> concatAll(@Nonnull List<List<String>> staleLists) {
-        return staleLists.stream().flatMap(List::stream).toList();
+    private static @Nonnull List<String> concatAll(@Nonnull Collection<? extends Collection<String>> staleLists) {
+        return staleLists.stream().flatMap(Collection::stream).toList();
     }
 
     private @Nonnull Uni<List<String>> sendVia(
@@ -203,7 +204,7 @@ public final class PushService {
         };
     }
 
-    private @Nonnull Uni<Void> deleteStaleTokens(@Nonnull List<String> tokens) {
+    private @Nonnull Uni<Void> deleteStaleTokens(@Nonnull Collection<String> tokens) {
         if (tokens.isEmpty()) {
             return Uni.createFrom().voidItem();
         }

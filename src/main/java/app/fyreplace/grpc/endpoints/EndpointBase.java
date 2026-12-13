@@ -28,7 +28,7 @@ import io.vertx.core.Vertx;
 import jakarta.annotation.Nonnull;
 import jakarta.inject.Inject;
 import java.net.URI;
-import java.util.List;
+import java.util.Collection;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
@@ -100,7 +100,7 @@ public abstract class EndpointBase {
     protected <I, B> @Nonnull Multi<B> paginate(
             @Nonnull Multi<Page> request,
             @Nonnull Function<Header, PanacheQuery<I>> findItems,
-            @Nonnull BiFunction<List<I>, io.quarkus.panache.common.Page, Uni<B>> makeBundle) {
+            @Nonnull BiFunction<Collection<I>, io.quarkus.panache.common.Page, Uni<B>> makeBundle) {
         return paginate(
                 request,
                 (header, page) ->

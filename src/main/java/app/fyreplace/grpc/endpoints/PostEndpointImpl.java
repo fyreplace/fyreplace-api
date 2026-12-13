@@ -26,6 +26,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.inject.Inject;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -233,8 +234,8 @@ public final class PostEndpointImpl extends EndpointBase implements PostService 
                         });
     }
 
-    private @Nonnull Uni<Tuple2<FeedState, List<Post>>> initialFeed(
-            @Nonnull List<app.fyreplace.data.entities.Post> candidates) {
+    private @Nonnull Uni<Tuple2<FeedState, Collection<Post>>> initialFeed(
+            @Nonnull Collection<app.fyreplace.data.entities.Post> candidates) {
         final var state = new FeedState(candidates);
         return state.initialPosts().collect().asList().map(posts -> Tuple2.of(state, posts));
     }
@@ -288,11 +289,11 @@ public final class PostEndpointImpl extends EndpointBase implements PostService 
     }
 
     private final class FeedState {
-        private final List<app.fyreplace.data.entities.Post> candidates;
+        private final Collection<app.fyreplace.data.entities.Post> candidates;
         private final List<app.fyreplace.data.entities.Post> window = new ArrayList<>();
         private final Set<UUID> sentIds = new HashSet<>();
 
-        FeedState(@Nonnull List<app.fyreplace.data.entities.Post> candidates) {
+        FeedState(@Nonnull Collection<app.fyreplace.data.entities.Post> candidates) {
             this.candidates = candidates;
             candidates.stream().limit(FEED_WINDOW).forEach(this::track);
         }

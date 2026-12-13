@@ -27,6 +27,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -118,7 +119,7 @@ public final class ApnsService {
                         }));
     }
 
-    private @Nonnull List<String> staleTokens(@Nonnull List<Tuple2<String, Integer>> pairs) {
+    private @Nonnull List<String> staleTokens(@Nonnull Collection<Tuple2<String, Integer>> pairs) {
         final var stale = new ArrayList<String>();
 
         for (final var pair : pairs) {

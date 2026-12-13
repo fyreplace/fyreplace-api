@@ -32,6 +32,7 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.nio.ByteBuffer;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -137,9 +138,9 @@ public final class ToProtoService {
                 .map(User.Builder::build);
     }
 
-    public @Nonnull Uni<Profiles> profiles(@Nonnull List<Block> list, @Nonnull Page page) {
+    public @Nonnull Uni<Profiles> profiles(@Nonnull Collection<Block> blocks, @Nonnull Page page) {
         return bundle(
-                list.stream().map(Block::getTarget).toList(),
+                blocks.stream().map(Block::getTarget).toList(),
                 page,
                 this::profile,
                 Profiles.newBuilder()::addAllProfiles,
@@ -208,9 +209,9 @@ public final class ToProtoService {
     }
 
     public @Nonnull Uni<Posts> posts(
-            @Nonnull List<app.fyreplace.data.entities.Post> list, @Nonnull Page page, boolean published) {
+            @Nonnull Collection<app.fyreplace.data.entities.Post> posts, @Nonnull Page page, boolean published) {
         return bundle(
-                list,
+                posts,
                 page,
                 p -> post(p, true),
                 Posts.newBuilder()::addAllPosts,
@@ -221,9 +222,9 @@ public final class ToProtoService {
     }
 
     public @Nonnull Uni<Posts> notificationPosts(
-            @Nonnull List<app.fyreplace.data.entities.Notification> list, @Nonnull Page page) {
+            @Nonnull Collection<app.fyreplace.data.entities.Notification> notifications, @Nonnull Page page) {
         return bundle(
-                list,
+                notifications,
                 page,
                 this::post,
                 Posts.newBuilder()::addAllPosts,
@@ -259,13 +260,13 @@ public final class ToProtoService {
     }
 
     public @Nonnull Uni<Comments> comments(
-            @Nonnull List<app.fyreplace.data.entities.Comment> list, @Nonnull Page page) {
+            @Nonnull Collection<app.fyreplace.data.entities.Comment> comments, @Nonnull Page page) {
         return prepareBundleBuilder(
-                        list,
+                        comments,
                         this::comment,
-                        comments -> Comments.newBuilder()
-                                .addAllComments(IntStream.range(0, comments.size())
-                                        .mapToObj(i -> comments.get(i).toBuilder()
+                        protos -> Comments.newBuilder()
+                                .addAllComments(IntStream.range(0, protos.size())
+                                        .mapToObj(i -> protos.get(i).toBuilder()
                                                 .setPosition(page.index * page.size + i)
                                                 .build())
                                         .toList()))
@@ -282,9 +283,9 @@ public final class ToProtoService {
     }
 
     public @Nonnull Uni<Notifications> notifications(
-            @Nonnull List<app.fyreplace.data.entities.Notification> list, @Nonnull Page page) {
+            @Nonnull Collection<app.fyreplace.data.entities.Notification> notifications, @Nonnull Page page) {
         return bundle(
-                list,
+                notifications,
                 page,
                 this::notification,
                 Notifications.newBuilder()::addAllNotifications,
@@ -333,7 +334,7 @@ public final class ToProtoService {
 
     private <E extends EntityBase, I extends Message, B extends Message.Builder, M extends Message> @Nonnull
             Uni<M> bundle(
-                    @Nonnull List<E> list,
+                    @Nonnull Collection<E> entities,
                     @Nonnull Page page,
                     @Nonnull Function<E, Uni<I>> toProto,
                     @Nonnull Function<List<I>, B> toBuilder,
@@ -341,17 +342,19 @@ public final class ToProtoService {
                     @Nonnull Function<UUID, Uni<Long>> counter,
                     @Nonnull BiConsumer<B, Cursor> setPrevious,
                     @Nonnull BiConsumer<B, Cursor> setNext) {
-        return prepareBundleBuilder(list, toProto, toBuilder)
+        return prepareBundleBuilder(entities, toProto, toBuilder)
                 .call(builder -> addBundleCursors(page, counter, builder, setPrevious, setNext))
                 .map(build);
     }
 
     private <E extends EntityBase, I extends Message, B extends Message.Builder> @Nonnull Uni<B> prepareBundleBuilder(
-            @Nonnull List<E> list, @Nonnull Function<E, Uni<I>> toProto, @Nonnull Function<List<I>, B> toBuilder) {
-        return allSequential(list.stream().map(toProto).toList()).map(toBuilder);
+            @Nonnull Collection<E> entities,
+            @Nonnull Function<E, Uni<I>> toProto,
+            @Nonnull Function<List<I>, B> toBuilder) {
+        return allSequential(entities.stream().map(toProto).toList()).map(toBuilder);
     }
 
-    private static @Nonnull <T> Uni<List<T>> allSequential(@Nonnull List<Uni<T>> unis) {
+    private static @Nonnull <T> Uni<List<T>> allSequential(@Nonnull Collection<Uni<T>> unis) {
         return Multi.createFrom()
                 .iterable(unis)
                 .concatMap(Uni::toMulti)

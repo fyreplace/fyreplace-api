@@ -6,8 +6,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -39,7 +39,7 @@ public final class Notification extends SubscriptionBase {
                     .map(result -> ((Number) result).longValue());
         }
 
-        public @Nonnull Uni<Map<UUID, Long>> sumUnreadCommentCountByUserIds(@Nonnull List<UUID> userIds) {
+        public @Nonnull Uni<Map<UUID, Long>> sumUnreadCommentCountByUserIds(@Nonnull Collection<UUID> userIds) {
             if (userIds.isEmpty()) {
                 return Uni.createFrom().item(Map.of());
             }
