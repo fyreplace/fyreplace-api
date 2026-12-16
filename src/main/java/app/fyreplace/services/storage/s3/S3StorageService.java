@@ -3,8 +3,6 @@ package app.fyreplace.services.storage.s3;
 import app.fyreplace.errors.InternalException;
 import app.fyreplace.services.ImageService;
 import app.fyreplace.services.StorageService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.arc.properties.IfBuildProperty;
 import io.quarkus.runtime.StartupEvent;
@@ -21,6 +19,8 @@ import software.amazon.awssdk.core.BytesWrapper;
 import software.amazon.awssdk.core.async.AsyncRequestBody;
 import software.amazon.awssdk.core.async.AsyncResponseTransformer;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @ApplicationScoped
 @Unremovable
@@ -50,7 +50,7 @@ public final class S3StorageService implements StorageService {
                         b.bucket(config.bucket())
                                 .policy(objectMapper.writeValueAsString(
                                         new Policy(Policy.CURRENT_VERSION, List.of(statement))));
-                    } catch (JsonProcessingException e) {
+                    } catch (JacksonException e) {
                         throw new RuntimeException(e);
                     }
                 }))

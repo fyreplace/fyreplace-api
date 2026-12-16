@@ -1,9 +1,5 @@
 package app.fyreplace.services.push;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.util.JsonFormat;
 import io.smallrye.jwt.build.Jwt;
@@ -19,6 +15,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 final class PushCodec {
     static final String COMMAND_COMMENT_CREATION = "comment:creation";
@@ -82,7 +82,7 @@ final class PushCodec {
             @Nonnull ObjectMapper objectMapper, @Nonnull app.fyreplace.protos.Comment comment) {
         try {
             return objectMapper.readTree(JsonFormat.printer().print(comment));
-        } catch (InvalidProtocolBufferException | JsonProcessingException e) {
+        } catch (InvalidProtocolBufferException | JacksonException e) {
             throw new IllegalStateException("Could not print the comment message", e);
         }
     }
