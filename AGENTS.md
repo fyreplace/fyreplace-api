@@ -101,6 +101,15 @@ sync with `application.properties`.
   data records in `mails/data/`.
 - `src/main/java/app/fyreplace/rest/` — `HealthEndpoint` (root `/`) and the dev-only `DevEndpoint`
   (`app.local-dev=true`, set in `%dev`).
+- `quarkus-sentry/` — the in-repo Quarkus extension (`runtime` + `deployment` modules, wired as
+  `project(...)` dependencies in the root `build.gradle`) that reports to Sentry: a JUL
+  `SentryHandler` (WARNING and up) installed via `LogHandlerBuildItem`, the OTel
+  `SentryContextStorageProvider` with `tracecontext,baggage,sentry` propagators, and a JAX-RS
+  `ContainerRequestFilter` (`SentryFilter`, registered through
+  `META-INF/services/jakarta.ws.rs.ext.Providers`) tagging REST requests with transaction/request
+  data. Config lives under `quarkus.sentry.*` (`dsn`, `environment`, `traces-sample-rate`, default
+  `0.0`), env-mapped as `QUARKUS_SENTRY_DSN` etc.; without a DSN the recorder is a no-op, so `%test`
+  stays disabled. gRPC calls are not enriched — the filter is REST-only.
 - `src/main/resources/db/migration/` — Flyway. `B1__Django_baseline.sql` is a schema-only pg_dump
   of the legacy DB; `V2.0.0__Initial_migration.sql` is the single conversion migration.
   `flyway.migrate-at-start=true`, Hibernate `validate` — **the schema is Flyway-owned; never let
@@ -272,3 +281,9 @@ return empty defaults. Consult the legacy repo for the behavior being replaced.
 - Re-run `./gradlew emails` after touching any `.mjml` so the checked-in `html.html` bodies stay in
   sync with the Qute templates.
 - `./gradlew keygen-rsa` writes private keys under `src/main/resources/keys/` — never commit those.
+- The `io.quarkus.extension` Gradle plugin tasks are not configuration-cache compatible, so
+  `gradle.properties` sets `org.gradle.configuration-cache.problems=warn`: builds touching
+  `quarkus-sentry` tasks succeed but skip the cache. The root build also forces
+  `opentelemetry-semconv-incubating:1.45.0-alpha` — quarkus-bom 4.0.2.1 pins 1.43.0-alpha, which lacks
+  `MessagingIncubatingAttributes.MESSAGING_SYSTEM_NAME` and crashes sentry-opentelemetry-agentless
+  with `NoSuchFieldError` (quarkusio/quarkus#59301).

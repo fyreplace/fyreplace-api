@@ -6,6 +6,9 @@ pluginManagement {
     }
     plugins {
         id "${quarkusPluginId}" version "${quarkusPluginVersion}"
+        id "io.quarkus.extension" version "${quarkusPluginVersion}"
     }
 }
 rootProject.name='fyreplace-api'
+include ':quarkus-sentry:runtime'
+include ':quarkus-sentry:deployment'

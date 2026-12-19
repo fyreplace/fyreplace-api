@@ -13,6 +13,14 @@ repositories {
     mavenLocal()
 }
 
+configurations.all {
+    resolutionStrategy {
+        // quarkus-bom 4.0.2.1 pins semconv-incubating 1.43.0-alpha, behind what quarkus-opentelemetry-deployment
+        // and sentry-opentelemetry-agentless expect (quarkusio/quarkus#59301); align on 1.45.0-alpha
+        force 'io.opentelemetry.semconv:opentelemetry-semconv-incubating:1.45.0-alpha'
+    }
+}
+
 dependencies {
     implementation enforcedPlatform("io.quarkus.platform:quarkus-bom:${quarkusPlatformVersion}")
     implementation enforcedPlatform("io.quarkus.platform:quarkus-amazon-services-bom:${quarkusPlatformVersion}")
@@ -34,6 +42,8 @@ dependencies {
     implementation 'io.quarkus:quarkus-smallrye-health'
     implementation 'io.quarkus:quarkus-smallrye-jwt'
     implementation 'io.quarkus:quarkus-smallrye-jwt-build'
+    implementation project(':quarkus-sentry:runtime')
+    implementation project(':quarkus-sentry:deployment')
     implementation 'io.quarkiverse.amazonservices:quarkus-amazon-s3'
     implementation 'io.quarkiverse.qute.web:quarkus-qute-web'
     implementation "com.twelvemonkeys.imageio:imageio-webp:${twelveMonkeysVersion}"

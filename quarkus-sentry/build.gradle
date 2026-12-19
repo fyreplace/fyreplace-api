@@ -1,0 +1,21 @@
+subprojects {
+    apply plugin: 'java-library'
+
+    group = 'fyreplace'
+    version = '0.0.0-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+        mavenLocal()
+    }
+
+    dependencies {
+        implementation enforcedPlatform("io.quarkus.platform:quarkus-bom:${quarkusPlatformVersion}")
+        implementation enforcedPlatform("io.sentry:sentry-bom:${sentryVersion}")
+    }
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
+    }
+}

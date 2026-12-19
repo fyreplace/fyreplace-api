@@ -1,0 +1,9 @@
+name: "Sentry"
+description: "Reports errors, log records, and performance traces to Sentry"
+metadata:
+  keywords:
+    - "sentry"
+    - "error-tracking"
+    - "monitoring"
+    - "opentelemetry"
+  status: "experimental"
