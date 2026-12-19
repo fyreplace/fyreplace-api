@@ -107,9 +107,11 @@ sync with `application.properties`.
   `SentryContextStorageProvider` with `tracecontext,baggage,sentry` propagators, and a JAX-RS
   `ContainerRequestFilter` (`SentryFilter`, registered through
   `META-INF/services/jakarta.ws.rs.ext.Providers`) tagging REST requests with transaction/request
-  data. Config lives under `quarkus.sentry.*` (`dsn`, `environment`, `traces-sample-rate`, default
-  `0.0`), env-mapped as `QUARKUS_SENTRY_DSN` etc.; without a DSN the recorder is a no-op, so `%test`
-  stays disabled. gRPC calls are not enriched — the filter is REST-only.
+  data. gRPC calls are enriched by `SentryGrpcInterceptor`, a `@GlobalInterceptor` registered through
+  `AdditionalGlobalInterceptorBuildItem`, setting the full method name as transaction plus request
+  metadata. Config lives under `quarkus.sentry.*` (`dsn`, `environment`, `traces-sample-rate`,
+  default `0.0`), env-mapped as `QUARKUS_SENTRY_DSN` etc.; without a DSN the recorder is a no-op, so
+  `%test` stays disabled.
 - `src/main/resources/db/migration/` — Flyway. `B1__Django_baseline.sql` is a schema-only pg_dump
   of the legacy DB; `V2.0.0__Initial_migration.sql` is the single conversion migration.
   `flyway.migrate-at-start=true`, Hibernate `validate` — **the schema is Flyway-owned; never let

@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation 'io.quarkus:quarkus-arc'
     implementation 'io.quarkus:quarkus-core'
+    implementation 'io.quarkus:quarkus-grpc-api'
     implementation 'io.quarkus:quarkus-opentelemetry'
     implementation 'io.quarkus:quarkus-rest'
     implementation 'io.opentelemetry.instrumentation:opentelemetry-jdbc'
