@@ -6,6 +6,7 @@ import app.fyreplace.data.entities.Notification;
 import app.fyreplace.data.entities.Subscription;
 import app.fyreplace.data.entities.User;
 import app.fyreplace.errors.NotFoundException;
+import app.fyreplace.sentry.SentryScopes;
 import app.fyreplace.services.ExecutorService;
 import app.fyreplace.services.StorageService;
 import com.google.protobuf.ByteString;
@@ -117,8 +118,12 @@ public final class PushService {
     }
 
     private void dispatch(@Nonnull Uni<Void> action, @Nonnull String description) {
-        action.subscribe()
-                .with(_ -> {}, failure -> LOG.errorf(failure, "Failed to send push notifications for %s", description));
+        action.subscribe().with(_ -> {}, failure -> reportFailure(failure, description));
+    }
+
+    private void reportFailure(@Nonnull Throwable failure, @Nonnull String description) {
+        SentryScopes.tag("push", "push");
+        LOG.errorf(failure, "Failed to send push notifications for %s", description);
     }
 
     private <T> @Nonnull Uni<T> loadWithSessionRetry(@Nonnull Supplier<Uni<T>> action) {

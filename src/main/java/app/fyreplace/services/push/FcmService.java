@@ -1,6 +1,7 @@
 package app.fyreplace.services.push;
 
 import app.fyreplace.data.entities.MessagingToken;
+import app.fyreplace.sentry.SentryScopes;
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
@@ -89,6 +90,7 @@ public final class FcmService {
                         .map(staleOther -> concat(staleOwn, staleOther)))
                 .onFailure()
                 .recoverWithItem(failure -> {
+                    SentryScopes.tag("push", "push");
                     LOG.errorf(failure, "Failed to send FCM pushes for %s", dispatch.command());
                     return List.of();
                 });

@@ -1,6 +1,7 @@
 package app.fyreplace.services.push;
 
 import app.fyreplace.data.entities.MessagingToken;
+import app.fyreplace.sentry.SentryScopes;
 import io.quarkus.redis.datasource.ReactiveRedisDataSource;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -114,6 +115,7 @@ public final class ApnsService {
                         .map(this::staleTokens)
                         .onFailure()
                         .recoverWithItem(failure -> {
+                            SentryScopes.tag("push", "push");
                             LOG.errorf(failure, "Failed to send APNs pushes for %s", dispatch.command());
                             return List.of();
                         }));
@@ -151,6 +153,7 @@ public final class ApnsService {
                         }))
                 .onFailure()
                 .recoverWithItem(failure -> {
+                    SentryScopes.tag("push", "push");
                     LOG.warnf(failure, "The APNs request for a device token failed");
                     return -1;
                 });

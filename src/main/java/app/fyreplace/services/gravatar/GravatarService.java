@@ -3,6 +3,7 @@ package app.fyreplace.services.gravatar;
 import app.fyreplace.data.entities.User;
 import app.fyreplace.errors.InvalidArgumentException;
 import app.fyreplace.errors.NotFoundException;
+import app.fyreplace.sentry.SentryScopes;
 import app.fyreplace.services.ExecutorService;
 import app.fyreplace.services.ImageService;
 import io.quarkus.hibernate.reactive.panache.Panache;
@@ -49,9 +50,12 @@ public final class GravatarService {
     ImageService imageService;
 
     public void fetchDefaultAvatarDetached(@Nonnull UUID userId) {
-        fetchDefaultAvatar(userId)
-                .subscribe()
-                .with(_ -> {}, failure -> LOG.errorf(failure, "Failed to fetch the default avatar of user %s", userId));
+        fetchDefaultAvatar(userId).subscribe().with(_ -> {}, failure -> reportFailure(failure, userId));
+    }
+
+    private void reportFailure(@Nonnull Throwable failure, @Nonnull UUID userId) {
+        SentryScopes.tag("gravatar", "gravatar-fetch");
+        LOG.errorf(failure, "Failed to fetch the default avatar of user %s", userId);
     }
 
     public @Nonnull Uni<Void> fetchDefaultAvatar(@Nonnull UUID userId) {

@@ -109,7 +109,10 @@ sync with `application.properties`.
   `META-INF/services/jakarta.ws.rs.ext.Providers`) tagging REST requests with transaction/request
   data. gRPC calls are enriched by `SentryGrpcInterceptor`, a `@GlobalInterceptor` registered through
   `AdditionalGlobalInterceptorBuildItem`, setting the full method name as transaction plus request
-  metadata. Config lives under `quarkus.sentry.*` (`dsn`, `environment`, `traces-sample-rate`,
+  metadata. Background paths (detached pushes, Gravatar fetch, the `@Scheduled` jobs) tag their
+  Sentry scope via `SentryScopes.tag(component, transaction)` at the failure/logging site so those
+  events group under their own transaction instead of inheriting a request's. Config lives under
+  `quarkus.sentry.*` (`dsn`, `environment`, `traces-sample-rate`,
   default `0.0`), env-mapped as `QUARKUS_SENTRY_DSN` etc.; without a DSN the recorder is a no-op, so
   `%test` stays disabled.
 - `src/main/resources/db/migration/` — Flyway. `B1__Django_baseline.sql` is a schema-only pg_dump
