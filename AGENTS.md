@@ -19,16 +19,16 @@ differ by language and framework.
 
 ## Commands
 
-| Task | Command |
-|---|---|
-| Build + test (enforces formatting) | `./gradlew build` |
-| Compile only / tests only | `./gradlew compileJava` / `./gradlew test` |
-| Format (required before commit) / check | `./gradlew spotlessApply` / `spotlessCheck` |
-| Dev mode (live coding, Dev UI at `/q/dev`) | `./gradlew quarkusDev` |
-| Compile MJML email templates | `./gradlew emails` |
-| Generate JWT RSA keypair | `./gradlew keygen-rsa` |
-| Try RPCs by hand (dev mode, reflection on) | `grpcurl -plaintext localhost:8080 list` |
-| Mint a dev JWT (dev mode) | `curl localhost:8080/dev/users/<username>/token` |
+| Task                                       | Command                                          |
+| ------------------------------------------ | ------------------------------------------------ |
+| Build + test (enforces formatting)         | `./gradlew build`                                |
+| Compile only / tests only                  | `./gradlew compileJava` / `./gradlew test`       |
+| Format (required before commit) / check    | `./gradlew spotlessApply` / `spotlessCheck`      |
+| Dev mode (live coding, Dev UI at `/q/dev`) | `./gradlew quarkusDev`                           |
+| Compile MJML email templates               | `./gradlew emails`                               |
+| Generate JWT RSA keypair                   | `./gradlew keygen-rsa`                           |
+| Try RPCs by hand (dev mode, reflection on) | `grpcurl -plaintext localhost:8080 list`         |
+| Mint a dev JWT (dev mode)                  | `curl localhost:8080/dev/users/<username>/token` |
 
 Requirements: JDK 25, **PostgreSQL 18+** (`uuidv7()` is PG18+ — pin
 `quarkus.datasource.devservices.image` if Dev Services pulls an older image), Docker (Dev Services
@@ -292,3 +292,7 @@ return empty defaults. Consult the legacy repo for the behavior being replaced.
   `opentelemetry-semconv-incubating:1.45.0-alpha` — quarkus-bom 4.0.2.1 pins 1.43.0-alpha, which lacks
   `MessagingIncubatingAttributes.MESSAGING_SYSTEM_NAME` and crashes sentry-opentelemetry-agentless
   with `NoSuchFieldError` (quarkusio/quarkus#59301).
+
+## License
+
+AGPLv3+ (see `COPYING.txt`). All contributions are subject to this license.
